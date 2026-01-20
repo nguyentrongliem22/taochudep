@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Chữ Đặc Biệt - Loem Agency</title>
+    <meta name="description" content="Công cụ tạo chữ kiểu đẹp, tối ưu cho tiếng Việt, facebook, tiktok, game. Phát triển bởi Loem Agency.">
+    <meta name="author" content="Loem Agency">
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Cấu hình Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Be Vietnam Pro', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'bounce-short': 'bounceShort 0.5s ease-in-out 1'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        bounceShort: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.05)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* Hiệu ứng focus cho input */
+        .input-glow:focus {
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 via-sky-50 to-slate-200 min-h-screen text-slate-800 font-sans selection:bg-brand-200">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <div class="max-w-4xl mx-auto px-4 py-8 md:py-12">
+        
+        <!-- Header -->
+        <header class="text-center mb-10 animate-fade-in">
+            <div class="inline-block p-3 rounded-2xl bg-white shadow-lg mb-4 text-brand-600">
+                <i class="fa-solid fa-wand-magic-sparkles text-3xl"></i>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-indigo-600 mb-2">
+                Tạo Chữ Đặc Biệt
+            </h1>
+            <p class="text-slate-500 font-medium">Biến hóa văn bản của bạn chỉ trong 1 giây</p>
+        </header>
+
+        <!-- Input Section -->
+        <section class="mb-10 animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="glass-panel rounded-2xl shadow-xl border border-white/50 p-1">
+                <div class="relative">
+                    <textarea 
+                        id="inputText" 
+                        rows="3" 
+                        placeholder="Nhập nội dung của bạn vào đây (Ví dụ: Xin chào Việt Nam)..." 
+                        class="w-full bg-white/50 rounded-xl p-5 text-lg md:text-xl outline-none border-2 border-transparent focus:border-brand-500 input-glow transition-all resize-none text-slate-700 placeholder:text-slate-400"
+                    ></textarea>
+                    
+                    <div class="absolute bottom-3 right-3 flex gap-2">
+                        <button onclick="clearText()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-600 px-3 py-1.5 rounded-lg transition-colors font-semibold" title="Xóa hết">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Xóa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultContainer" class="grid grid-cols-1 gap-4 animate-fade-in" style="animation-delay: 0.2s;">
+            <!-- Kết quả sẽ được render bằng JS vào đây -->
+            <div class="text-center py-10 text-slate-400">
+                <i class="fa-regular fa-keyboard text-4xl mb-3 opacity-50"></i>
+                <p>Hãy nhập văn bản để bắt đầu tạo kiểu...</p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-16 text-center text-slate-400 text-sm animate-fade-in" style="animation-delay: 0.3s;">
+            <p>&copy; <span id="year"></span> Phát triển bởi <span class="font-bold text-brand-600">Loem Agency</span></p>
+            <div class="flex justify-center gap-4 mt-2">
+                <a href="#" class="hover:text-brand-600 transition-colors">Điều khoản</a>
+                <span>•</span>
+                <a href="#" class="hover:text-brand-600 transition-colors">Liên hệ</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Cập nhật năm hiện tại
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        const inputText = document.getElementById('inputText');
+        const resultContainer = document.getElementById('resultContainer');
+
+        // --- Dữ liệu Mapping & Styles ---
+        
+        // Bảng chữ cái Latin cơ bản để map sang Unicode
+        const latinBase = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        
+        // Các bộ font Unicode (Lưu ý: Unicode font thường chỉ hỗ trợ Latin không dấu. Tiếng Việt có dấu sẽ được giữ nguyên)
+        const fontStyles = {
+            bold: "𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗",
+            boldSans: "𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵",
+            italic: "𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻𝐼𝐽𝐾𝐿𝑀𝑁𝑂𝑃𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝑋𝑌𝑍𝑎𝑏𝑐𝑑𝑒𝑓𝑔ℎ𝑖𝑗𝑘𝑙𝑚𝑛𝑜𝑝𝑞𝑟𝑠𝑡𝑢𝑣𝑤𝑥𝑦𝑧0123456789",
+            boldItalic: "𝑨𝑩𝑪𝑫𝑬𝑭𝑮𝑯𝑰𝑱𝑲𝑳𝑴𝑵𝑶𝑷𝑸𝑹𝑺𝑻𝑼𝑽𝑾𝑿𝒀𝒁𝒂𝒃𝒄𝒅𝒆𝒇𝒈𝒉𝒊𝒋𝒌𝒍𝒎𝒏𝒐𝒑𝒒𝒓𝒔𝒕𝒖𝒗𝒘𝒙𝒚𝒛𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗",
+            script: "𝒜𝐵𝒞𝒟𝐸𝒻𝒢𝐻𝐼𝒥𝒦𝐿𝑀𝒩𝒪𝒫𝒬𝑅𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵𝒶𝒷𝒸𝒹𝑒𝒻𝑔𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝑜𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏0123456789",
+            boldScript: "𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗",
+            doubleStruck: "𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡",
+            monospace: "ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ０１２３４５６７８９",
+            bubbles: "ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ0123456789",
+            squares: "🅰🅱🅲🅳🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈🆉🅰🅱🅲🅳🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈🆉0123456789",
+        };
+
+        // Mapping ký tự đặc biệt kiểu "Teen Code" hoặc ký tự giống Tiếng Việt
+        const specialVNMappings = {
+            'a': 'α', 'b': 'ß', 'c': '¢', 'd': '∂', 'e': 'є', 'f': 'ƒ', 'g': 'g', 'h': 'н', 'i': 'ï', 'j': 'j', 'k': 'к', 'l': 'ℓ', 'm': 'м', 'n': 'η', 'o': 'ø', 'p': 'ρ', 'q': 'q', 'r': 'я', 's': '§', 't': 'т', 'u': 'υ', 'v': 'v', 'w': 'ω', 'x': 'x', 'y': '¥', 'z': 'z',
+            'A': 'Ä', 'B': 'ß', 'C': 'Ç', 'D': 'Ð', 'E': 'È', 'F': 'F', 'G': 'G', 'H': 'H', 'I': 'Ì', 'J': 'J', 'K': 'K', 'L': 'L', 'M': 'M', 'N': 'Ñ', 'O': 'Ö', 'P': 'P', 'Q': 'Q', 'R': 'R', 'S': 'Š', 'T': 'T', 'U': 'Ü', 'V': 'V', 'W': 'W', 'X': 'X', 'Y': 'Ý', 'Z': 'Ž'
+        };
+
+        // Danh sách các Style hiển thị
+        const styleList = [
+            { id: 'bold', name: 'In Đậm (Serif)', desc: 'Thanh lịch' },
+            { id: 'boldSans', name: 'In Đậm (Sans)', desc: 'Hiện đại' },
+            { id: 'italic', name: 'In Nghiêng', desc: 'Nhẹ nhàng' },
+            { id: 'boldItalic', name: 'Đậm & Nghiêng', desc: 'Nổi bật' },
+            { id: 'script', name: 'Viết Tay', desc: 'Cổ điển' },
+            { id: 'boldScript', name: 'Viết Tay Đậm', desc: 'Sang trọng' },
+            { id: 'doubleStruck', name: 'Viền Đôi', desc: 'Ấn tượng' },
+            { id: 'monospace', name: 'Chữ Cách Xa', desc: 'Vaporwave' },
+            { id: 'bubbles', name: 'Khoanh Tròn', desc: 'Dễ thương' },
+            { id: 'squares', name: 'Ô Vuông', desc: 'Mạnh mẽ' },
+            { id: 'specialVN', name: 'Ký tự Game', desc: 'Style Game thủ' },
+            { id: 'decoration1', name: 'Cánh Thiên Thần', desc: 'Trang trí', template: '꧁ {content} ꧂' },
+            { id: 'decoration2', name: 'Ngôi Sao', desc: 'Trang trí', template: '★ {content} ★' },
+            { id: 'decoration3', name: 'Mũi Tên', desc: 'Trang trí', template: '» {content} «' },
+            { id: 'decoration4', name: 'Hoa Văn', desc: 'Trang trí', template: '✿ {content} ✿' },
+            { id: 'decoration5', name: 'Trái Tim', desc: 'Trang trí', template: '♥ {content} ♥' },
+        ];
+
+        // Hàm chuyển đổi Text
+        function transformText(text, styleId) {
+            // Xử lý các style Decoration (chèn text vào giữa)
+            const styleObj = styleList.find(s => s.id === styleId);
+            if (styleObj && styleObj.template) {
+                return styleObj.template.replace('{content}', text);
+            }
+
+            let result = '';
+            const chars = [...text]; // Dùng spread syntax để tách ký tự Unicode chính xác
+
+            // Xử lý Style đặc biệt (VN Mapping)
+            if (styleId === 'specialVN') {
+                return chars.map(char => specialVNMappings[char] || char).join('');
+            }
+
+            // Xử lý các Style font Unicode
+            const targetFont = fontStyles[styleId];
+            if (!targetFont) return text;
+
+            for (let char of chars) {
+                const index = latinBase.indexOf(char);
+                if (index !== -1) {
+                    // Nếu là ký tự Latin (A-Z, a-z, 0-9), map sang font Unicode
+                    // Cần xử lý surrogate pairs trong chuỗi Unicode đích
+                    // Cách đơn giản nhất là chuyển chuỗi đích thành array rồi lấy index
+                    const targetArray = [...targetFont];
+                    result += targetArray[index] || char;
+                } else {
+                    // Nếu là ký tự có dấu hoặc đặc biệt, giữ nguyên
+                    result += char;
+                }
+            }
+            return result;
+        }
+
+        // Hàm render kết quả
+        function renderResults() {
+            const text = inputText.value.trim();
+            resultContainer.innerHTML = '';
+
+            if (!text) {
+                resultContainer.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <i class="fa-regular fa-keyboard text-4xl mb-3 opacity-50"></i>
+                        <p>Hãy nhập văn bản để bắt đầu tạo kiểu...</p>
+                    </div>
+                `;
+                return;
+            }
+
+            styleList.forEach(style => {
+                const transformed = transformText(text, style.id);
+                
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 overflow-hidden group";
+                
+                card.innerHTML = `
+                    <div class="p-4 flex items-center justify-between gap-4">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-100 px-2 py-0.5 rounded">${style.name}</span>
+                            </div>
+                            <div class="font-medium text-lg text-slate-800 break-words truncate group-hover:whitespace-normal group-hover:overflow-visible font-sans">${transformed}</div>
+                        </div>
+                        <button onclick="copyToClipboard(this, '${escapeHtml(transformed)}')" class="shrink-0 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-95 shadow-sm" title="Sao chép">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                `;
+                resultContainer.appendChild(card);
+            });
+        }
+
+        // Xử lý Input
+        inputText.addEventListener('input', renderResults);
+        
+        // Nút xóa
+        function clearText() {
+            inputText.value = '';
+            inputText.focus();
+            renderResults();
+        }
+
+        // Hàm Copy
+        function copyToClipboard(btn, text) {
+            // Unescape text nếu cần thiết (vì chúng ta đã escape khi đưa vào HTML attribute)
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = text;
+            const decodedText = tempDiv.textContent;
+
+            navigator.clipboard.writeText(decodedText).then(() => {
+                // Hiệu ứng nút
+                const originalIcon = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                btn.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                btn.classList.remove('bg-brand-50', 'text-brand-600');
+                
+                showToast("Đã sao chép thành công!");
+
+                setTimeout(() => {
+                    btn.innerHTML = originalIcon;
+                    btn.classList.remove('bg-green-500', 'text-white', 'border-green-500');
+                    btn.classList.add('bg-brand-50', 'text-brand-600');
+                }, 2000);
+            }).catch(err => {
+                console.error('Không thể sao chép: ', err);
+                showToast("Lỗi sao chép!", true);
+            });
+        }
+
+        // Hàm Toast Notification
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColor = isError ? 'bg-red-500' : 'bg-slate-800';
+            
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 transform translate-y-5 opacity-0 transition-all duration-300 pointer-events-auto min-w-[200px]`;
+            toast.innerHTML = `
+                <i class="fa-solid ${isError ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i>
+                <span class="font-medium text-sm">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            // Animation In
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-5', 'opacity-0');
+            });
+
+            // Auto Remove
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // Utility: Escape HTML để tránh lỗi khi render vào attribute onclick
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+        
+        // Khởi tạo (phòng trường hợp trình duyệt lưu cache input)
+        renderResults();
+
+    </script>
+</body>
+</html>
